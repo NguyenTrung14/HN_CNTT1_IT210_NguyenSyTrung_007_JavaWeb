@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'Edit Artwork' : 'Add Artwork'"></title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container">
+    <div class="form-wrapper">
+        <h2 th:text="${isEdit} ? 'Edit Artwork Form' : 'Artwork Form'"></h2>
+
+        <form th:action="${isEdit} ? @{/artworks/edit} : @{/artworks/add}"
+              th:object="${artworkForm}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label>ID:</label>
+                <input type="number" th:field="*{id}" placeholder="Nhập id ...">
+                <p class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></p>
+            </div>
+
+            <div class="form-group">
+                <label>Title:</label>
+                <input type="text" th:field="*{title}" placeholder="Nhập title ...">
+                <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            </div>
+
+            <div class="form-group">
+                <label>Artist:</label>
+                <input type="text" th:field="*{artist}" placeholder="Nhập artist ...">
+                <p class="error" th:if="${#fields.hasErrors('artist')}" th:errors="*{artist}"></p>
+            </div>
+
+            <div class="form-group">
+                <label>Year:</label>
+                <input type="number" th:field="*{year}" placeholder="Nhập year ...">
+                <p class="error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></p>
+            </div>
+
+            <div class="form-group">
+                <label>Image:</label>
+                <input type="file" th:field="*{imageFile}" accept=".jpg,.jpeg,.png">
+                <input type="hidden" th:field="*{existingImage}">
+                <p class="error" th:if="${#fields.hasErrors('imageFile')}" th:errors="*{imageFile}"></p>
+            </div>
+
+            <div class="preview-box" th:if="${isEdit}">
+                <p>Ảnh hiện tại:</p>
+                <img th:if="${artworkForm.existingImage != null and !#strings.isEmpty(artworkForm.existingImage)}"
+                     th:src="@{'/uploads/' + ${artworkForm.existingImage}}"
+                     alt="Current Image"
+                     class="thumbnail">
+
+                <img th:if="${artworkForm.existingImage == null or #strings.isEmpty(artworkForm.existingImage)}"
+                     th:src="@{/resources/images/placeholder.svg}"
+                     alt="Placeholder"
+                     class="thumbnail">
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Submit</button>
+                <a th:href="@{/artworks}" class="btn-back">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

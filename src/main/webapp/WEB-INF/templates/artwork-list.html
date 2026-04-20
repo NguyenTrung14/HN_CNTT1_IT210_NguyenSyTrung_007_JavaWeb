@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Artwork List</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container">
+    <div class="toolbar">
+        <form th:action="@{/artworks}" method="get" class="search-form">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by title or artist">
+            <button type="submit">Search</button>
+        </form>
+
+        <a th:href="@{/artworks/add}" class="btn-add">Add</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(artworks)}" class="empty-state">
+        Hiện chưa có tác phẩm nào trong triển lãm.
+    </div>
+
+    <table th:if="${not #lists.isEmpty(artworks)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Year</th>
+            <th>Image</th>
+            <th colspan="2">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="artwork : ${artworks}">
+            <td th:text="${artwork.id}"></td>
+            <td th:text="${artwork.title}"></td>
+            <td th:text="${artwork.artist}"></td>
+            <td th:text="${artwork.year}"></td>
+            <td>
+                <img th:if="${artwork.artImage != null and !#strings.isEmpty(artwork.artImage)}"
+                     th:src="@{'/uploads/' + ${artwork.artImage}}"
+                     alt="Artwork Image"
+                     class="thumbnail">
+
+                <img th:if="${artwork.artImage == null or #strings.isEmpty(artwork.artImage)}"
+                     th:src="@{/resources/images/placeholder.svg}"
+                     alt="Placeholder"
+                     class="thumbnail">
+            </td>
+            <td>
+                <a th:href="@{'/artworks/edit/' + ${artwork.id}}" class="btn-edit">Sửa</a>
+            </td>
+            <td>
+                <a th:href="@{'/artworks/delete/' + ${artwork.id}}"
+                   class="btn-delete"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa tác phẩm này không?');">
+                    Xóa
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>
